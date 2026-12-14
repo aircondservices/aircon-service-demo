@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>冷气服务账簿</title>
+<meta name="claude:search" content="冷气服务账簿是一个给冷气清洗、维修和安装生意用的中文记账网页应用。可记录服务收入、开销和同行外包，查看总览、发票、对账单和下次保养提醒。账目保存在当前浏览器中。">
+<style>
+:root{color-scheme:light;--bg:#eef1f3;--card:#fff;--ink:#17212b;--mute:#5b6875;--line:#cfd6dc;--co:#14507a;--on:#fff;--bad:#a8322a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10171e;--card:#18222c;--ink:#e6ecf1;--mute:#9aa8b5;--line:#334250;--co:#7fc0ee;--on:#0c1a26;--bad:#ff8d82}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10171e;--card:#18222c;--ink:#e6ecf1;--mute:#9aa8b5;--line:#334250;--co:#7fc0ee;--on:#0c1a26;--bad:#ff8d82}
+:root[data-co=jc]{--co:#8a5300}
+@media(prefers-color-scheme:dark){:root[data-co=jc]:not([data-theme=light]){--co:#f2b552}}
+:root[data-co=jc][data-theme=dark]{--co:#f2b552}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{border-top:8px solid var(--co);background:var(--card);padding:12px 16px 0;border-bottom:1px solid var(--line)}
+main,.wrap{max-width:960px;margin:auto}
+main{padding:16px}
+h1{font-size:20px;margin:0}
+.top{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+nav button{border:0;border-bottom:3px solid transparent;background:none;border-radius:0;white-space:nowrap}
+nav button[aria-current=page]{border-color:var(--co);font-weight:700}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:7px 10px;min-height:38px}
+button{cursor:pointer}
+button.go{background:var(--co);color:var(--on);border-color:var(--co)}
+.del{color:var(--bad)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute);min-width:0}
+label input,label select{width:100%}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:6px 12px}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.net{font-size:22px;font-weight:700;border-top:3px double var(--ink);padding-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.r{text-align:right}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+#msg{color:var(--bad);min-height:1.5em;margin:6px 0 0}
+@media print{header,.noprint{display:none}body{background:#fff;color:#000}.panel{border:0;background:#fff}th,td{white-space:normal}}
+:root{--bg:#f2f7f9;--card:#fff;--ink:#102a36;--mute:#557080;--line:#d9e7ec;--co:#06718a;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b161c;--card:#12232b;--ink:#e3f1f5;--mute:#93adb9;--line:#24404c;--co:#5fd0e6;--on:#062129}}
+:root[data-theme=dark]{--bg:#0b161c;--card:#12232b;--ink:#e3f1f5;--mute:#93adb9;--line:#24404c;--co:#5fd0e6;--on:#062129}
+header{border-top:0;background:var(--co);color:var(--on);border:0;padding:16px 16px 12px}
+h1{font-size:22px}
+#biz{background:transparent;color:var(--on);border-color:currentColor;flex:1;max-width:300px}
+#biz::placeholder{color:var(--on);opacity:.85}
+nav{margin-top:12px;gap:6px}
+nav button{color:var(--on);border:0;border-radius:99px;padding:7px 16px}
+nav button[aria-current=page]{background:var(--card);color:var(--co)}
+main{padding:18px 14px 32px}
+.panel{border-radius:14px;padding:18px;margin-bottom:16px}
+button,input,select{border-radius:9px;min-height:42px}
+button.go{padding:8px 26px;font-weight:700}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+header :focus-visible{outline-color:var(--on)}
+h2{font-size:17px;margin:0 0 12px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:12px}
+.hero{display:grid;gap:4px;padding:22px;border-radius:18px;background:var(--card);border:2px solid var(--co);margin-bottom:12px}
+.hero b{font-size:clamp(30px,9vw,46px);line-height:1.15;color:var(--co);font-variant-numeric:tabular-nums}
+.hero span,.tile span{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;font-weight:600}
+tbody tr:hover{background:var(--bg)}
+td button{min-height:34px;padding:4px 10px}
+@media print{body{background:#fff}.panel{padding:0}}
+nav button::before{display:block;font-size:19px;line-height:1.3}
+nav [data-tab=home]::before{content:'🏠'}nav [data-tab=rec]::before{content:'📝'}nav [data-tab=exp]::before{content:'💸'}nav [data-tab=inv]::before{content:'🧾'}nav [data-tab=st]::before{content:'📑'}
+@media screen and (min-width:800px){
+header{position:fixed;left:0;top:0;bottom:0;width:230px;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;z-index:5}
+.top{display:grid;gap:12px}
+#biz{max-width:100%;width:100%}
+nav{flex-direction:column;margin-top:22px;overflow:visible}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;border-radius:10px;padding:10px 14px}
+body{padding-left:230px}
+main{max-width:1100px;padding:28px}
+}
+@media screen and (max-width:799px){
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-width:0;color:var(--mute);font-size:12px;border-radius:12px;padding:5px 0}
+nav button[aria-current=page]{background:var(--bg);color:var(--co)}
+nav :focus-visible{outline-color:var(--co)}
+main{padding-bottom:96px}
+}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2740;--mute:#5d6a82;--line:#dbe1ec;--co:#1d4ed8;--on:#fff;--side:#142a57;--head:#eaf0fb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1220;--card:#151c2e;--ink:#e6eaf5;--mute:#98a4be;--line:#2b3652;--co:#7ea2ff;--on:#0b1330;--side:#0a0f1d;--head:#1d2740}}
+:root[data-theme=dark]{--bg:#0d1220;--card:#151c2e;--ink:#e6eaf5;--mute:#98a4be;--line:#2b3652;--co:#7ea2ff;--on:#0b1330;--side:#0a0f1d;--head:#1d2740}
+body{font-size:14px}
+header{background:var(--side);color:#fff}
+h1{font-size:18px}
+#biz,#biz::placeholder{color:#fff}
+#biz{border-color:#ffffff55;font-size:14px}
+nav button{color:#cbd6f2;border-radius:6px}
+nav button::before{content:none!important}
+nav button[aria-current=page]{background:var(--co);color:var(--on)}
+.panel,.tile,.hero{border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px #14285014}
+button,input,select{border-radius:6px;min-height:38px}
+input,select{border-color:var(--line)}
+.hero{border-left:5px solid var(--co);padding:16px 20px}
+.hero b{font-size:clamp(28px,7vw,36px);color:var(--ink)}
+.tile{border-top:3px solid var(--co)}
+th{background:var(--head);color:var(--ink);padding:10px}
+td{padding:9px 10px}
+tbody tr:nth-child(even){background:var(--bg)}
+td button{border:0;background:none;color:var(--co);min-height:30px;padding:2px 6px}
+td button.del{color:var(--bad)}
+@media screen and (max-width:799px){nav{background:var(--card)}nav button{color:var(--mute);min-height:48px;font-size:13px}nav button[aria-current=page]{background:var(--co);color:var(--on)}}
+@media print{body{background:#fff;color:#000}th,tbody tr:nth-child(even){background:none;color:#000}.panel{border:0;box-shadow:none}}
+.hero{background:var(--co);color:var(--on);border:0}.hero b,.hero span{color:var(--on)}
+.tile:nth-child(1){--t:#15803d}.tile:nth-child(2){--t:#c2410c}.tile:nth-child(3){--t:#0e7490}.tile:nth-child(4){--t:#7c3aed}.tile:nth-child(5){--t:#b45309}.tile:nth-child(6){--t:#be123c}
+.tile{border-top:1px solid var(--line);border-left:5px solid var(--t);background:color-mix(in srgb,var(--t) 9%,var(--card))}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.quick button{flex:1;min-width:110px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-bottom:14px}.two .panel{margin:0;min-width:0}
+.chart{display:flex;gap:8px;text-align:center;margin-bottom:8px}.chart div{flex:1}.chart p{height:130px;margin:0;display:flex;gap:3px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}.chart i{width:38%;border-radius:3px 3px 0 0}
+.in{background:#2563eb}.out{background:#f97316}
+.key{display:inline-block;width:10px;height:10px;margin:0 4px 0 8px}
+.rank{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px}.rank i{grid-column:1/-1;height:7px;border-radius:4px}
+main{max-width:1200px}
+:root,:root:not([data-theme=light]){--co:#0f766e;--side:#fff}
+:root{--bg:#f7f7f5;--card:#fff;--ink:#222826;--mute:#66706c;--line:#e3e5e1;--on:#fff;--head:#f0f2ef}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121514;--card:#1b1f1e;--ink:#e8ebea;--mute:#9ba5a1;--line:#303634;--co:#4fc3b5;--on:#06211e;--side:#1b1f1e;--head:#242a28}}
+:root[data-theme=dark]{--bg:#121514;--card:#1b1f1e;--ink:#e8ebea;--mute:#9ba5a1;--line:#303634;--co:#4fc3b5;--on:#06211e;--side:#1b1f1e;--head:#242a28}
+header{color:var(--ink);border-right:1px solid var(--line)}
+#biz,#biz::placeholder{color:var(--ink)}#biz{border-color:var(--line)}
+nav button{color:var(--mute)}
+.tile{border-left:1px solid var(--line);background:var(--card)}
+.in{background:var(--co)}.out{background:#a8b0ac}
+#form{max-width:760px}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:799px){#form .grid{grid-template-columns:1fr 1fr}#form .go{width:100%}}
+:root,:root:not([data-theme=light]){--co:#1f4e79}
+:root{--bg:#eceef1;--head:#e4e8ed;--line:#cbd1d9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--co:#8ab8e6;--bg:#14171b;--head:#272d34;--line:#38404a}}
+:root[data-theme=dark]{--co:#8ab8e6;--bg:#14171b;--head:#272d34;--line:#38404a}
+@media screen{
+body{padding-left:0}
+header{position:static;width:auto;overflow:visible;padding:0;border:0;background:var(--card)}
+header .wrap{max-width:none}
+.top{display:flex;gap:10px;background:var(--co);color:var(--on);padding:8px 14px}
+#biz,#biz::placeholder{color:var(--on)}#biz{width:auto;max-width:320px;border-color:currentColor;min-height:34px}
+nav{position:static;flex-direction:row;overflow-x:auto;margin:0;gap:0;padding:0 6px;background:var(--head);border:0;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;display:block;color:var(--ink);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 18px;font-size:14px;min-height:44px}
+nav button[aria-current=page]{background:var(--card);color:var(--co);border-bottom-color:var(--co);font-weight:700}
+nav :focus-visible{outline-color:var(--co);outline-offset:-3px}
+main{margin:auto;max-width:1200px;padding:14px}
+}
+@media screen and (max-width:799px){nav button{flex:1;padding:8px 4px}}
+.panel,.tile,.hero,button,input,select{border-radius:3px}
+.panel,.tile,.hero{box-shadow:none}
+nav button{white-space:nowrap}
+@media screen and (max-width:799px){nav button{flex:0 0 auto;padding:8px 12px}}
+@media screen{
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{flex:none}
+main{flex:1;min-height:0;overflow:auto;width:100%;max-width:none;margin:0}
+main>*{max-width:1200px;margin-left:auto;margin-right:auto}
+.top{user-select:none}
+nav button[data-tab]::before{display:block;font-size:22px;line-height:1.3}
+nav button[data-tab=home]::before{content:'📊'!important}nav button[data-tab=rec]::before{content:'📝'!important}nav button[data-tab=exp]::before{content:'💳'!important}nav button[data-tab=inv]::before{content:'🧾'!important}nav button[data-tab=st]::before{content:'📑'!important}nav button[data-tab=quote]::before{content:'📋'!important}nav button[data-tab=job]::before{content:'📅'!important}nav button[data-tab=cust]::before{content:'👥'!important}
+}
+@media screen and (min-width:800px){
+nav button{min-width:88px;padding:6px 12px}
+body::after{content:'本机保存，未云端同步';flex:none;padding:3px 14px;font-size:12px;color:var(--mute);background:var(--head);border-top:1px solid var(--line)}
+}
+@media screen and (max-width:799px){
+nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px))}
+nav button{min-width:68px;padding:4px;font-size:12px}
+main{padding-bottom:96px}
+}
+@media screen and (min-width:800px){
+body{flex-direction:row}
+body::after{content:none}
+header{width:220px;height:100%;overflow-y:auto;background:var(--card);border-right:1px solid var(--line)}
+.top{display:grid;gap:8px;padding:14px}
+#biz{width:100%;max-width:100%}
+nav{flex-direction:column;overflow:visible;background:var(--card);border:0;padding:10px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:6px;padding:10px 12px}
+nav button[aria-current=page]{background:var(--co);color:var(--on)}
+main{min-width:0;height:100%;padding:24px}
+}
+@media screen and (max-width:799px){nav button{flex:1 0 20%;min-width:0}}
+@media screen and (min-width:600px) and (max-width:799px){
+body{flex-direction:row}
+header{width:160px;height:100%;overflow-y:auto;background:var(--card);border-right:1px solid var(--line)}
+.top{display:grid;gap:6px;padding:10px}
+#biz{width:100%;max-width:100%}
+nav{position:static;flex-direction:column;overflow:visible;padding:6px;border:0}
+nav button{display:flex;flex:none;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;font-size:13px;padding:8px}
+nav button[data-tab]::before{font-size:17px}
+nav button[aria-current=page]{background:var(--co);color:var(--on);border:0}
+main{min-width:0;height:100%;padding:14px}
+}
+@media screen and (min-width:600px){
+main{font-size:14px}
+main .panel{padding:14px;margin-bottom:12px}
+main .two .panel{margin:0}
+th{position:sticky;top:0}
+.hero{padding:12px 18px}.hero b{font-size:30px}
+.tiles{grid-template-columns:repeat(3,1fr)}
+}
+.back{position:fixed;inset:0;background:#0008;z-index:20;max-width:none!important}
+main>form.pop{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,94vw);max-height:86vh;max-height:86dvh;overflow:auto;margin:0;box-shadow:0 12px 40px #0006}
+.pophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
+:root:not([data-theme=dark]):not(.x){--bg:#cfd8e3;--card:#eef2f6;--line:#aab7c7;--head:#c3cedc;--co:#1e4e80}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not(.x){--bg:#121820;--card:#1d2530;--line:#364253;--head:#283241;--co:#8ab8e6}}
+@media screen{
+header,header nav{background:#1f2f46}
+header{color:#fff;border-color:#1f2f46}
+.top{background:#172438;color:#fff}
+#biz,#biz::placeholder{color:#fff}
+header nav button{color:#d5deea}
+header nav button[aria-current=page]{background:#3b6ea5;color:#fff}
+}
+@media screen and (max-width:599px){header nav{background:#1f2f46;border-color:#1f2f46}}
+input,select{background:#fff;color:#17212b;color-scheme:light}
+#biz{background:transparent;color:#fff}
+:root[data-pal][data-pal]{--bg:#eef2f7;--card:#fff;--ink:#1f2a37;--mute:#5f6b7a;--line:#d5dde8;--head:#e6ecf4;--co:#2563a8;--on:#fff;--side:#1e3a5f;color-scheme:light}
+:root[data-pal=gray][data-pal]{--bg:#efefed;--head:#e6e6e3;--line:#d6d6d2;--co:#44617b;--side:#2e3338}
+:root[data-pal=green][data-pal]{--bg:#eff3f1;--head:#e3ebe7;--line:#d3ded8;--co:#1f6f5c;--side:#17433a}
+:root[data-pal=dark][data-pal]{--bg:#181c22;--card:#222831;--ink:#e5e9ee;--mute:#9aa4b2;--line:#353e4a;--head:#2b333e;--co:#6aa9e0;--on:#0d1a27;--side:#11151a;color-scheme:dark}
+@media screen{
+html[data-pal] header,html[data-pal] header nav,html[data-pal] header .top{background:var(--side);border-color:var(--side)}
+html[data-pal] header nav button[aria-current=page]{background:var(--co);color:var(--on)}
+html[data-pal] input,html[data-pal] select{background:var(--card);color:var(--ink);color-scheme:inherit}
+html[data-pal] header input,html[data-pal] header select{background:var(--side);color:#fff;border-color:#ffffff55;color-scheme:dark}
+}
+#pal{font-size:13px;min-height:34px;width:100%;max-width:180px}
+@media print{body::after{content:none}main:has(#doc>*)>:not(#doc),main:has(#qdoc>*)>:not(#qdoc){display:none!important}}
+@media screen and (min-width:600px){
+html[data-pal] header{width:208px}
+header .top{padding:16px 14px;border-bottom:1px solid #ffffff26}
+header h1{font-size:17px}
+header nav{padding:10px;gap:2px}
+header nav button[data-tab]{position:relative;min-height:40px;font-size:14px;gap:10px;padding:8px 10px}
+header nav button[data-tab]::before{width:24px;flex:none;text-align:center;font-size:17px}
+header nav button[data-tab]:hover:not([aria-current]){background:#ffffff14}
+header nav button[data-tab=rec],header nav button[data-tab=inv],header nav button[data-tab=quote]{margin-top:0}
+header nav button[data-tab=rec],header nav button[data-tab=inv],header nav button[data-tab=job]{margin-top:30px}
+header nav button[data-tab=rec]::after,header nav button[data-tab=inv]::after,header nav button[data-tab=job]::after{position:absolute;left:10px;top:-22px;font-size:12px;font-weight:400;color:#ffffffa6}
+header nav button[data-tab=rec]::after{content:'账务'}
+header nav button[data-tab=inv]::after{content:'单据'}
+header nav button[data-tab=job]::after{content:'服务'}
+}
+main button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--co);font-weight:600;white-space:nowrap}
+main button:hover{border-color:var(--co);background:var(--head)}
+main button:active{transform:translateY(1px)}
+main button.go{background:var(--co);border-color:var(--co);color:var(--on)}
+main button.go:hover{filter:brightness(1.1);background:var(--co)}
+main td button{min-height:32px;padding:3px 10px;font-size:13px;margin:0 6px 0 0;border:1px solid var(--line);background:var(--card)}
+main td button.del,main button.del{color:var(--bad)}
+main td button.del:hover{border-color:var(--bad)}
+main .pophead button{min-width:38px;padding:0}
+main .quick button{min-height:42px}
+main td a{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:6px;color:var(--co);text-decoration:none;font-size:13px;font-weight:600}
+#lang{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:32px;padding:3px 12px;font-size:13px}
+html[data-lang=en] header nav button[data-tab=rec]::after{content:'Accounts'}
+html[data-lang=en] header nav button[data-tab=inv]::after{content:'Documents'}
+html[data-lang=en] header nav button[data-tab=job]::after{content:'Service'}
+.send a{display:inline-block;margin:0 8px 8px 0;padding:9px 16px;border-radius:6px;background:var(--co);color:var(--on);text-decoration:none;font-weight:600}
+@media print{main:has(#doc:not(:empty))>.panel,main:has(#qdoc:not(:empty))>.panel,.bar{display:none}}
+.pdfbox{position:absolute;left:-10000px;top:0;width:760px;background:#fff;color:#000;--card:#fff;--bg:#fff;--head:#eef1f5;--line:#ccc;--ink:#000}
+.pdfbox .panel{border:0;box-shadow:none;margin:0;background:#fff}.pdfbox th{position:static;color:#000}.pdfbox th,.pdfbox td{white-space:normal}.pdfbox .scroll{overflow:visible}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>冷气服务账簿</h1>
+<input id="biz" aria-label="公司名称" placeholder="输入你的公司名称"></div>
+<nav id="nav"></nav>
+</div></header>
+<main id="main"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+if(!window.claude)window.claude={use:async()=>({save:async({filename,data})=>{const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}})};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rm=c=>(c<0?'-':'')+'RM '+(Math.abs(c)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const TYPES={inc:'收入',exp:'开销',pin:'同行叫我们',pout:'外包给同行'};
+const TABS={home:'总览',rec:'记录',exp:'开销',inv:'发票',st:'对账单'};
+const SVC=['洗冷气','化学清洗','添加雪种','维修','安装','拆机 / 搬机','其他'];
+let price={};try{price=JSON.parse(localStorage.getItem('aircon-demo:price'))||{}}catch(e){}
+function wa(r){let n=String(r.phone||'').replace(/\D/g,'');if(!n)return '没有电话';if(n[0]==='0')n='6'+n;
+const text=`您好 ${r.name}，这里是${biz||'冷气服务'}。您的冷气保养日期是 ${r.next}，请问什么时间方便安排？`;
+return `<a href="https://wa.me/${n}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">发 WhatsApp</a>`}
+const priceBox=()=>`<details class="panel"><summary>价目表（每台 RM）</summary><div class="grid">${SVC.map(s=>`<label>${s}<input type="number" min="0" step="0.01" data-price="${s}" value="${esc(price[s])}"></label>`).join('')}</div></details>`;
+let co='aircon',biz='';try{biz=localStorage.getItem('aircon-demo:biz')||''}catch(e){}
+let tab='home',month=today().slice(0,7),edit=null,q='',rows=[],ok=true,warn='';
+let st={name:'',from:today().slice(0,4)+'-01',to:month,unpaid:false};
+function load(){ok=true;warn='';try{rows=JSON.parse(localStorage.getItem('aircon-demo:ledger:'+co)||'[]')}catch(e){rows=[];ok=false;warn='无法读取已保存的账目，为避免覆盖，暂时不能保存。'}}
+function save(next){if(!ok)return false;try{localStorage.setItem('aircon-demo:ledger:'+co,JSON.stringify(next));rows=next;warn='';return true}catch(e){warn='保存失败：浏览器不允许或空间已满。';return false}}
+const inPeriod=r=>!month||r.date.startsWith(month);
+const sum=(a,t)=>a.filter(r=>!t||r.type===t).reduce((n,r)=>n+r.amt,0);
+const table=(head,body)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">还没有记录。</td></tr>`}</tbody></table></div>`;
+const monthBar=()=>`<div class="bar noprint"><label>月份<input type="month" id="month" value="${month}"></label><button data-all>查看全部期间</button><span>${month||'全部期间'}</span></div>`;
+function invoices(){const g={};rows.filter(r=>r.inv&&(r.type==='inc'||r.type==='pin')).forEach(r=>(g[r.inv]??=[]).push(r));
+return Object.entries(g).map(([no,a])=>({no,a,name:a[0].name,date:a.map(r=>r.date).sort().at(-1),total:sum(a),paid:sum(a.filter(r=>r.paid))}))}
+const views={
+exp(){const r=rows.find(x=>x.id===edit&&x.type==='exp')||{date:today(),pd:today()};
+const a=rows.filter(x=>x.type==='exp'&&inPeriod(x)).sort((x,y)=>y.date.localeCompare(x.date)),cat={};a.forEach(x=>cat[x.name]=(cat[x.name]||0)+x.amt);
+const cats=[...new Set(['雪种','铜管 / 材料','零件','汽油','过路费 / 停车','工资','工具','租金','水电 / 电话',...rows.filter(x=>x.type==='exp').map(x=>x.name)])];
+return `<form class="panel" id="form"><input type="hidden" name="type" value="exp"><div class="grid"><label>开销类别<input name="name" list="cats" value="${esc(r.name)}" required></label><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>金额 (RM)<input name="amt" type="number" min="0.01" step="0.01" value="${r.amt?(r.amt/100).toFixed(2):''}" required></label><label>日期<input name="date" type="date" value="${r.date}" required></label><label>付款日期（未付留空）<input name="pd" type="date" value="${esc(r.pd)}"></label><label>备注<input name="desc" value="${esc(r.desc)}"></label></div><p><button class="go">${edit?'保存修改':'新增开销'}</button> ${edit?'<button type="button" data-cancel>取消</button>':''}</p></form>`+monthBar()+`<div class="panel"><dl>${Object.entries(cat).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${rm(v)}</dd>`).join('')}<dt class="net">开销合计</dt><dd class="net">${rm(sum(a))}</dd></dl></div><div class="panel">${table(['日期','类别','备注','金额','状态',''],a.map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}</td><td>${esc(x.desc)}</td><td class="r">${rm(x.amt)}</td><td>${x.paid?'已付':'未付'}</td><td><button data-edit="${x.id}">编辑</button> <button class="del" data-del="${x.id}">删除</button></td></tr>`).join(''))}</div>`},
+home(){const a=rows.filter(inPeriod),i=sum(a,'inc'),p=sum(a,'pin'),o=sum(a,'pout'),e=sum(a,'exp');
+const tile=(l,v)=>`<div class="tile"><span>${l}</span><b>${v}</b></div>`;
+return monthBar()+`<section class="hero"><span>净利润</span><b>${rm(i+p-o-e)}</b><span>${month||'全部期间'}，共 ${a.length} 笔记录</span></section><div class="tiles">${tile('客户收入',rm(i))+tile('营运开销',rm(e))+tile('同行叫我们',rm(p))+tile('外包给同行',rm(o))+tile('未收款',rm(sum(a.filter(r=>!r.paid&&(r.type==='inc'||r.type==='pin')))))+tile('未付同行',rm(sum(a.filter(r=>!r.paid),'pout')))}</div>`+extra()+due()},
+rec(){const r=rows.find(x=>x.id===edit)||{type:'inc',date:today()};
+const f=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(k==='amt'&&r.amt?(r.amt/100).toFixed(2):r[k])}" ${x}></label>`;
+return `<form class="panel" id="form"><div class="grid"><label>类型<select name="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${r.type===k?'selected':''}>${v}</option>`).join('')}</select></label>${f('date','日期','date','required')}${f('name','客户 / 同行 / 开销类别','text','required')}<label>服务类型<select name="svc"><option value="">不适用</option>${SVC.map(s=>`<option ${r.svc===s?'selected':''}>${s}</option>`).join('')}</select></label>${f('amt','金额 (RM)','number','min="0.01" step="0.01" required')}${f('qty','台数','number','min="1" step="1"')}</div><details class="more" ${edit?'open':''}><summary>更多资料（电话、地址、发票号、收款日期等）</summary><div class="grid">${f('phone','电话','tel')}${f('inv','Invoice No.')}${f('unit','冷气品牌 / 匹数')}${f('do','工单号')}${f('next','下次保养日期','date')}${f('desc','项目 / 备注')}${f('place','地址')}${f('pd','收款 / 付款日期（未付留空）','date')}</div></details><p><button class="go">${edit?'保存修改':'新增记录'}</button> ${edit?'<button type="button" data-cancel>取消</button>':''}</p></form>`+priceBox()+monthBar()+`<div class="bar"><label>搜索<input id="q" value="${esc(q)}"></label></div><div class="panel" id="list">${list()}</div>`},
+inv(){const a=invoices().filter(v=>!month||v.date.startsWith(month)).sort((x,y)=>y.date.localeCompare(x.date));
+return monthBar()+`<div class="panel">`+table(['发票号','客户','日期','状态','金额',''],a.map(v=>`<tr><td>${esc(v.no)}</td><td>${esc(v.name)}</td><td>${v.date}</td><td>${v.paid>=v.total?'已收':v.paid?'部分已收':'未收'}</td><td class="r">${rm(v.total)}</td><td><button data-view="${esc(v.no)}">查看</button></td></tr>`).join(''))+`</div><div id="doc"></div>`},
+st(){const names=[...new Set(rows.filter(r=>r.type==='inc'||r.type==='pin').map(r=>r.name))].sort();if(!names.includes(st.name))st.name=names[0]||'';
+const a=rows.filter(r=>r.name===st.name&&(r.type==='inc'||r.type==='pin')&&(!st.unpaid||!r.pd));
+const start=st.from+'-01',end=st.to+'-31';let bal=0,dr=0,cr=0,nd=0,nc=0;const tx=[];
+a.forEach(r=>{tx.push({d:r.date,ref:r.inv,t:st.unpaid?'Sales':r.desc||'Sales',v:r.amt});if(r.pd)tx.push({d:r.pd,ref:r.inv,t:'Payment',v:-r.amt})});
+tx.sort((x,y)=>x.d.localeCompare(y.d));tx.filter(x=>x.d<start).forEach(x=>bal+=x.v);const open=bal;
+const body=tx.filter(x=>x.d>=start&&x.d<=end).map(x=>{bal+=x.v;if(x.v>0){dr+=x.v;nd++}else{cr-=x.v;nc++}return `<tr><td>${x.d}</td><td>${esc(x.ref)}</td><td>${esc(x.t)}</td><td class="r">${x.v>0?rm(x.v):''}</td><td class="r">${x.v<0?rm(-x.v):''}</td><td class="r">${rm(bal)}</td></tr>`}).join('');
+return `<div class="bar noprint"><label>客户<select data-st="name">${names.map(n=>`<option ${n===st.name?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label>起始月份<input type="month" data-st="from" value="${st.from}"></label><label>结束月份<input type="month" data-st="to" value="${st.to}"></label><label>只列未付款<input type="checkbox" data-st="unpaid" ${st.unpaid?'checked':''}></label></div><div class="panel"><h2>${esc(biz)}</h2><p>对账单：${esc(st.name)}<br>日期：${st.to}-01<br>期初余额：${rm(open)}</p>${table(['日期','发票号','项目','Debit','Credit','余额'],body)}<p>Total Debit (${nd})：${rm(dr)}<br>Total Credit (${nc})：${rm(cr)}<br><b>期末余额：${rm(bal)}</b></p></div>`}
+};
+function list(){const a=rows.filter(r=>inPeriod(r)&&[r.name,r.phone,r.svc,r.unit,r.inv,r.do,r.desc,r.place].join(' ').toLowerCase().includes(q.toLowerCase())).sort((x,y)=>y.date.localeCompare(x.date));
+return table(['日期','类型','名称','电话','服务','台数','发票号','地址','金额','状态',''],a.map(r=>`<tr><td>${r.date}</td><td>${TYPES[r.type]}</td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.svc)}</td><td>${esc(r.qty)}</td><td>${esc(r.inv)}</td><td>${esc(r.place)}</td><td class="r">${rm(r.amt)}</td><td>${r.paid?'已结':'未结'}</td><td><button data-edit="${r.id}">编辑</button> <button class="del" data-del="${r.id}">删除</button></td></tr>`).join(''))}
+function extra(){const[y,m]=(month||today().slice(0,7)).split('-').map(Number);
+const ms=[5,4,3,2,1,0].map(i=>{const k=new Date(Date.UTC(y,m-1-i,1)).toISOString().slice(0,7),a=rows.filter(r=>r.date.startsWith(k));return{k,i:sum(a,'inc')+sum(a,'pin'),o:sum(a,'exp')+sum(a,'pout')}});
+const top=Math.max(1,...ms.flatMap(x=>[x.i,x.o]));
+const rank=(title,type,key,cls)=>{const g={};rows.filter(r=>r.type===type&&inPeriod(r)).forEach(r=>{const k=r[key]||'未分类';g[k]=(g[k]||0)+r.amt});const a=Object.entries(g).sort((x,z)=>z[1]-x[1]).slice(0,5);
+return `<div class="panel"><h2>${title}</h2>${a.map(([k,v])=>`<div class="rank"><span>${esc(k)}</span><span>${rm(v)}</span><i class="${cls}" style="width:${v/a[0][1]*100}%"></i></div>`).join('')||'<p>这个期间还没有数据。</p>'}</div>`};
+const recent=[...rows].filter(inPeriod).sort((x,z)=>z.date.localeCompare(x.date)).slice(0,5);
+return `<div class="quick"><button class="go" data-tab="rec">＋ 记收入</button><button data-tab="exp">＋ 记开销</button><button data-tab="inv">看发票</button></div><div class="two"><div class="panel"><h2>近 6 个月</h2><div class="chart">${ms.map(x=>`<div><p><i class="in" style="height:${x.i/top*100}%" title="收入 ${rm(x.i)}"></i><i class="out" style="height:${x.o/top*100}%" title="支出 ${rm(x.o)}"></i></p><small>${Number(x.k.slice(5))}月</small></div>`).join('')}</div><small><b class="key in"></b>收入 <b class="key out"></b>支出</small></div>${rank('服务收入排行','inc','svc','in')}${rank('开销分类','exp','name','out')}<div class="panel"><h2>最近记录</h2>${table(['日期','名称','金额'],recent.map(r=>`<tr><td>${r.date.slice(5)}</td><td>${esc(r.name)}</td><td class="r">${r.type==='exp'||r.type==='pout'?'−':'+'} ${rm(r.amt)}</td></tr>`).join(''))}</div></div>`}
+function due(){const last={};[...rows].filter(r=>r.type==='inc'||r.type==='pin').sort((x,y)=>x.date.localeCompare(y.date)).forEach(r=>last[[r.name,r.place,r.unit].join('|')]=r);
+const lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),a=Object.values(last).filter(r=>r.next&&r.next<=lim).sort((x,y)=>x.next.localeCompare(y.next));
+return `<div class="panel"><h2>保养提醒（30 天内及逾期）</h2>${a.length?table(['下次保养','客户','电话','地址','冷气','联系'],a.map(r=>`<tr><td>${r.next}${r.next<today()?'（逾期）':''}</td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.place)}</td><td>${esc(r.unit)}</td><td>${wa(r)}</td></tr>`).join('')):'<p>暂时没有到期的客户。记录服务时填写“下次保养日期”即可在这里提醒。</p>'}</div>`}
+function render(){document.documentElement.dataset.co=co;$('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${v}</button>`).join('');$('#main').innerHTML=views[tab]()+`<p id="msg" role="status">${warn}</p><p class="noprint"><small>账目只保存在这个浏览器，尚未云端同步，请勿作为唯一账本。</small></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;edit=null;render()}else if('all'in d){month='';render()}else if('cancel'in d){edit=null;render()}
+else if(d.edit){edit=d.edit;render();scrollTo(0,0)}
+else if(d.del){if(!d.sure){d.sure=1;b.textContent='再按一次删除';return}if(save(rows.filter(r=>r.id!==d.del))&&edit===d.del)edit=null;render()}
+else if(d.view!==undefined){const v=invoices().find(x=>x.no===d.view);$('#doc').innerHTML=`<div class="panel"><h2>${esc(biz)}</h2><p>发票 ${esc(v.no)}<br>客户：${esc(v.name)}<br>日期：${v.date}</p>${table(['日期','工单号','服务项目','冷气','台数','地址','金额'],v.a.sort((x,y)=>x.date.localeCompare(y.date)).map(r=>`<tr><td>${r.date}</td><td>${esc(r.do)}</td><td>${esc([r.svc,r.desc].filter(Boolean).join('：')||'Sales')}</td><td>${esc(r.unit)}</td><td>${esc(r.qty)}</td><td>${esc(r.place)}</td><td class="r">${rm(r.amt)}</td></tr>`).join(''))}<p class="r"><b>合计 ${rm(v.total)}</b></p></div>`;$('#doc').scrollIntoView()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='form')return extraSubmit(e.target);const r=Object.fromEntries(new FormData(e.target));
+for(const k in r)r[k]=r[k].trim();r.amt=Math.round(r.amt*100);r.paid=!!r.pd;r.id=edit||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+if(!edit&&r.type==='inc'&&!r.inv)r.inv=nextInv();
+const bad=!r.name||!(r.amt>0)?'请填写名称和大于 0 的金额。':r.inv&&rows.some(x=>x.id!==r.id&&x.inv===r.inv&&x.name!==r.name&&(x.type==='inc'||x.type==='pin')&&(r.type==='inc'||r.type==='pin'))?'这个发票号已用于另一位客户。':'';
+if(bad){$('#msg').textContent=bad;$('#msg').scrollIntoView();return}
+if(save(edit?rows.map(x=>x.id===edit?r:x):[...rows,r])){edit=null;render()}else $('#msg').textContent=warn});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.price){price[t.dataset.price]=t.value;try{localStorage.setItem('aircon-demo:price',JSON.stringify(price))}catch(e){$('#msg').textContent='价目表保存失败。'}}
+else if(t.form&&['svc','qty','type'].includes(t.name)){const f=t.form.elements,p=price[f.svc.value];if(p>0&&(f.type.value==='inc'||f.type.value==='pin'))f.amt.value=(p*(f.qty.value||1)).toFixed(2)}
+else if(t.id==='biz'){biz=t.value.trim();try{localStorage.setItem('aircon-demo:biz',biz)}catch(e){}render()}else if(t.id==='month'){month=t.value;render()}else if(t.dataset.st){const v=t.type==='checkbox'?t.checked:t.value;if(v!=='')st[t.dataset.st]=v;render()}});
+const data={},bad={};
+['quote','cust','job'].forEach(k=>{try{data[k]=JSON.parse(localStorage.getItem('aircon:'+k)||'[]')}catch(e){data[k]=[];bad[k]=true}});
+function put(k,v){if(bad[k]){warn='无法读取原有资料，为避免覆盖，暂不保存。';return false}try{localStorage.setItem('aircon:'+k,JSON.stringify(v));data[k]=v;warn='';return true}catch(e){warn='保存失败。';return false}}
+Object.assign(TABS,{quote:'报价单',job:'排期',cust:'客户'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let jobDate=today(),who='',cedit='';
+function link(phone,text,label){let n=String(phone||'').replace(/\D/g,'');if(!n)return '没有电话';if(n[0]==='0')n='6'+n;return `<a href="https://wa.me/${n}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${label}</a>`}
+function people(){const m={};rows.filter(r=>r.type==='inc').sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const c=m[r.name]??={name:r.name};['phone','place','unit'].forEach(k=>{if(r[k])c[k]=r[k]})});data.cust.forEach(c=>m[c.name]={...m[c.name],...c});return m}
+const inp=(k,l,v='',t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const svcSel=()=>`<label>服务类型<select name="svc">${SVC.map(s=>`<option>${s}</option>`).join('')}</select></label>`;
+const form=(id,fields,btn)=>`<form class="panel noprint" id="${id}"><div class="grid">${fields}</div><p><button class="go">${btn}</button></p></form>`;
+views.quote=()=>form('qform',inp('date','日期',today(),'date','required')+inp('name','客户','','text','required list="people"')+inp('phone','电话')+inp('place','地址')+svcSel()+inp('unit','品牌 / 匹数')+inp('qty','台数',1,'number','min="1"')+inp('amt','总金额 (RM)','','number','min="0.01" step="0.01" required')+inp('desc','备注'),'新增报价单')+`<div class="panel noprint">${table(['编号','客户','日期','金额','操作'],[...data.quote].reverse().map(q=>`<tr><td>${q.no}</td><td>${esc(q.name)}</td><td>${q.date}</td><td class="r">${rm(q.amt)}</td><td><button data-qview="${q.id}">查看</button>${q.inv?'已转 '+q.inv:`<button data-conv="${q.id}">客户同意，转发票</button><button class="del" data-qdel="${q.id}">删除</button>`}</td></tr>`).join(''))}</div><div id="qdoc"></div>`;
+views.job=()=>form('jform',inp('date','日期',jobDate,'date','required')+inp('time','时间','','time')+inp('name','客户','','text','required list="people"')+inp('phone','电话')+inp('place','地址')+svcSel()+inp('tech','师傅'),'安排工作')+`<div class="bar"><label>查看日期<input type="date" id="jobdate" value="${jobDate}"></label></div><div class="panel">${table(['时间','客户','电话','地址','服务','师傅','状态'],data.job.filter(j=>j.date===jobDate).sort((a,b)=>a.time.localeCompare(b.time)).map(j=>`<tr><td>${j.time}</td><td>${esc(j.name)}</td><td>${esc(j.phone)}</td><td>${esc(j.place)}</td><td>${esc(j.svc)}</td><td>${esc(j.tech)}</td><td><button data-jdone="${j.id}">${j.done?'✓ 已完成':'标记完成'}</button><button class="del" data-jdel="${j.id}">删除</button></td></tr>`).join(''))}</div>`;
+views.cust=()=>{const m=people(),c=m[cedit]||{},h=rows.filter(r=>r.type==='inc'&&r.name===who).sort((a,b)=>b.date.localeCompare(a.date));
+return form('cform',inp('name','客户名称',c.name,'text','required')+inp('phone','电话',c.phone)+inp('place','地址',c.place)+inp('unit','冷气型号 / 匹数',c.unit),'保存客户')+`<div class="panel">${table(['客户','电话','地址','冷气',''],Object.values(m).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.place)}</td><td>${esc(x.unit)}</td><td><button data-hist="${esc(x.name)}">历史</button><button data-cedit="${esc(x.name)}">编辑</button></td></tr>`).join(''))}</div>`+(who?`<div class="panel"><h2>${esc(who)} 的服务历史</h2>${table(['日期','服务','冷气','台数','金额'],h.map(r=>`<tr><td>${r.date}</td><td>${esc(r.svc)}</td><td>${esc(r.unit)}</td><td>${esc(r.qty)}</td><td class="r">${rm(r.amt)}</td></tr>`).join(''))}</div>`:'')};
+const invView=views.inv;
+views.inv=()=>{const m=people(),a=invoices().filter(v=>v.paid<v.total&&v.a[0].type==='inc');return `<div class="panel noprint"><h2>待催款</h2>${table(['发票号','客户','未付','联系'],a.map(v=>`<tr><td>${esc(v.no)}</td><td>${esc(v.name)}</td><td class="r">${rm(v.total-v.paid)}</td><td>${link(v.a.find(r=>r.phone)?.phone||m[v.name]?.phone,`您好 ${v.name}，这里是${biz||'冷气服务'}。发票 ${v.no} 还有 ${rm(v.total-v.paid)} 未付，麻烦您安排付款，谢谢。`,'WhatsApp 催款')}</td></tr>`).join(''))}</div>`+invView()};
+function extraSubmit(el){const o=Object.fromEntries(new FormData(el));for(const k in o)o[k]=o[k].trim();if(!o.name)return;
+if(el.id==='qform'){o.id=uid();o.amt=Math.round(o.amt*100);o.no='Q-'+String(data.quote.reduce((n,q)=>Math.max(n,+q.no.slice(2)),0)+1).padStart(4,'0');put('quote',[...data.quote,o])}
+if(el.id==='jform'){o.id=uid();if(put('job',[...data.job,o]))jobDate=o.date}
+if(el.id==='cform'&&put('cust',[...data.cust.filter(c=>c.name!==o.name),o]))cedit='';render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if((d.qdel||d.jdel)&&!d.sure){d.sure=1;b.textContent='再按一次删除';return}
+if(d.qdel){put('quote',data.quote.filter(q=>q.id!==d.qdel));render()}
+else if(d.jdel){put('job',data.job.filter(j=>j.id!==d.jdel));render()}
+else if(d.jdone){put('job',data.job.map(j=>j.id===d.jdone?{...j,done:!j.done}:j));render()}
+else if(d.hist!==undefined){who=d.hist;render()}
+else if(d.cedit!==undefined){cedit=d.cedit;render();scrollTo(0,0)}
+else if(d.qview){const q=data.quote.find(x=>x.id===d.qview);$('#qdoc').innerHTML=`<div class="panel"><h2>${esc(biz)}</h2><p>报价单 ${q.no}<br>日期：${q.date}<br>客户：${esc(q.name)}<br>${esc(q.place)}</p><p>${esc(q.svc)}，${esc(q.unit)}，${esc(q.qty)} 台<br>${esc(q.desc)}</p><p><b>合计 ${rm(q.amt)}</b></p></div>`;$('#qdoc').scrollIntoView()}
+else if(d.conv){const q=data.quote.find(x=>x.id===d.conv);if(!q||q.inv)return;let inv='INV-'+q.no.slice(2);while(rows.some(r=>r.inv===inv))inv+='A';
+const {no,id,...rest}=q;if(save([...rows,{...rest,id:uid(),type:'inc',date:today(),inv,paid:false}]))put('quote',data.quote.map(x=>x.id===q.id?{...x,inv}:x));render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='jobdate'&&t.value){jobDate=t.value;render()}
+else if(t.name==='name'&&t.form&&t.form.id!=='cform'){const c=people()[t.value];if(c)['phone','place','unit'].forEach(k=>{const x=t.form.elements[k];if(x&&!x.value)x.value=c[k]||''})}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.name!=='name')return;let l=$('#people');if(!l){l=document.createElement('datalist');l.id='people';document.body.append(l)}l.innerHTML=Object.keys(people()).map(n=>`<option value="${esc(n)}">`).join('');t.setAttribute('list','people')});
+const ws=window.scrollTo.bind(window);window.scrollTo=(x,y)=>{ws(x,y);$('#main').scrollTo(x,y)};
+let modal=false;
+const baseRender=render;
+render=function(){baseRender();const f=$('#main form');if(!f)return;
+const add=document.createElement('div');add.className='bar noprint';
+add.innerHTML=`<button type="button" class="go" data-open>＋ ${({rec:'新增记录',exp:'新增开销',quote:'新增报价单',job:'安排工作',cust:'新增客户'})[tab]}</button>`;f.before(add);
+if(!(modal||((tab==='rec'||tab==='exp')&&edit)||(tab==='cust'&&cedit))){f.hidden=true;return}
+f.classList.add('pop');f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');
+f.insertAdjacentHTML('afterbegin',`<div class="pophead"><b>${edit||cedit?'编辑':add.textContent.slice(1)}</b><button type="button" data-close aria-label="关闭">✕</button></div>`);
+f.append($('#msg'));const back=document.createElement('div');back.className='back';f.before(back);f.querySelector('input:not([type=hidden]),select').focus()};
+function closePop(){modal=false;edit=null;cedit='';render()}
+document.addEventListener('submit',()=>{modal=false},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){modal=!!b.closest('.quick')&&(d.tab==='rec'||d.tab==='exp');cedit=''}else if('cancel'in d)modal=false},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('open'in b.dataset){modal=true;render()}else if('close'in b.dataset)closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('form.pop'))closePop()});
+document.documentElement.dataset.pal='blue';
+function nextInv(){return 'INV-'+String(rows.reduce((n,r)=>Math.max(n,Number((/^INV-(\d+)/.exec(r.inv||'')||[])[1])||0),0)+1).padStart(4,'0')}
+const invBase=views.inv;
+views.inv=()=>{const a=rows.filter(r=>r.type==='inc'&&!r.inv);return (a.length?`<div class="panel noprint"><h2>还没开发票的收入</h2>${table(['日期','客户','金额',''],a.map(r=>`<tr><td>${r.date}</td><td>${esc(r.name)}</td><td class="r">${rm(r.amt)}</td><td><button data-mkinv="${r.id}">开发票</button></td></tr>`).join(''))}</div>`:'')+invBase()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.mkinv)return;const no=nextInv();if(save(rows.map(r=>r.id===b.dataset.mkinv?{...r,inv:no}:r))){month='';render();document.querySelector(`[data-view="${no}"]`)?.click()}else render()});
+const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',rec:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',exp:'M3 6h18v12H3zM3 10h18M7 15h4',inv:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',st:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',quote:'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4',job:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',cust:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-9 14-9 14 0M16 4a3.5 3.5 0 010 7M18 14c3 1 4 3 4 7'};
+const ic=document.createElement('style');ic.textContent=Object.entries(ICONS).map(([k,d])=>`html body header nav button[data-tab=${k}]::before{content:''!important;display:block;width:20px;height:20px;margin:0 auto;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='${d}'/></svg>`).replace(/'/g,'%27')}")}`).join('')+'@media(min-width:600px){html body header nav button[data-tab]::before{margin:0}}';
+document.head.append(ic);
+const EN=Object.fromEntries(`冷气服务账簿=Aircon Service Books;输入你的公司名称=Your company name;公司名称=Company name;总览=Dashboard;记录=Records;开销=Expenses;发票=Invoices;对账单=Statements;报价单=Quotations;排期=Schedule;客户=Customers;收入=Income;支出=Spending;同行叫我们=Jobs from partners;外包给同行=Subcontracted;洗冷气=General service;化学清洗=Chemical wash;添加雪种=Gas top-up;维修=Repair;安装=Installation;拆机 / 搬机=Dismantle / relocate;其他=Other;不适用=N/A;月份=Month;查看全部期间=Show all periods;全部期间=All periods;净利润=Net profit;客户收入=Customer income;营运开销=Operating expenses;未收款=Receivable;未付同行=Owed to partners;＋ 记收入=＋ Add income;＋ 记开销=＋ Add expense;看发票=View invoices;近 6 个月=Last 6 months;服务收入排行=Top services;开销分类=Expense categories;最近记录=Recent records;日期=Date;名称=Name;金额=Amount;未分类=Uncategorised;这个期间还没有数据。=No data for this period.;还没有记录。=No records yet.;保养提醒（30 天内及逾期）=Service reminders (due in 30 days or overdue);暂时没有到期的客户。记录服务时填写“下次保养日期”即可在这里提醒。=Nothing due. Fill in the next service date on a record to see reminders here.;下次保养=Next service;电话=Phone;地址=Address;冷气=Aircon;联系=Contact;发 WhatsApp=Send WhatsApp;没有电话=No phone;账目只保存在这个浏览器，尚未云端同步，请勿作为唯一账本。=Data is saved in this browser only, with no cloud sync. Do not rely on it as your only ledger.;类型=Type;客户 / 同行 / 开销类别=Customer / partner / category;服务类型=Service type;冷气品牌 / 匹数=Brand / HP;品牌 / 匹数=Brand / HP;台数=Units;工单号=Job sheet no.;下次保养日期=Next service date;项目 / 备注=Item / notes;收款 / 付款日期（未付留空）=Payment date (blank if unpaid);更多资料（电话、地址、发票号、收款日期等）=More details (phone, address, invoice no., payment date);新增记录=Add record;保存修改=Save changes;取消=Cancel;价目表（每台 RM）=Price list (RM per unit);搜索=Search;服务=Service;发票号=Invoice no.;状态=Status;已结=Settled;未结=Open;编辑=Edit;删除=Delete;再按一次删除=Press again to delete;开销类别=Category;付款日期（未付留空）=Payment date (blank if unpaid);备注=Notes;新增开销=Add expense;开销合计=Total expenses;类别=Category;已付=Paid;未付=Unpaid;雪种=Refrigerant;铜管 / 材料=Copper pipe / materials;零件=Parts;汽油=Petrol;过路费 / 停车=Toll / parking;工资=Wages;工具=Tools;租金=Rent;水电 / 电话=Utilities / phone;待催款=Outstanding;WhatsApp 催款=WhatsApp reminder;已收=Paid;部分已收=Part paid;未收=Unpaid;查看=View;服务项目=Service item;起始月份=From month;结束月份=To month;只列未付款=Unpaid only;项目=Item;余额=Balance;总金额 (RM)=Total (RM);金额 (RM)=Amount (RM);新增报价单=New quotation;编号=No.;操作=Actions;客户同意，转发票=Accepted, make invoice;时间=Time;师傅=Technician;安排工作=Schedule job;查看日期=View date;标记完成=Mark done;✓ 已完成=✓ Done;客户名称=Customer name;冷气型号 / 匹数=Model / HP;保存客户=Save customer;历史=History;用 WhatsApp 发送=Send by WhatsApp;下载 PDF=Download PDF;载入示范资料=Load sample data;清除示范资料=Remove sample data;目前含虚构的示范资料=Showing fictional sample data;用电邮发送=Send by email;＋ 新增记录=＋ New record;＋ 新增开销=＋ New expense;＋ 新增报价单=＋ New quotation;＋ 安排工作=＋ Schedule job;＋ 新增客户=＋ New customer;新增客户=New customer;请填写名称和大于 0 的金额。=Enter a name and an amount above 0.;这个发票号已用于另一位客户。=This invoice number belongs to another customer.;保存失败。=Save failed.;保存失败：浏览器不允许或空间已满。=Save failed: browser blocked it or storage is full.`.split(';').map(s=>s.split('=')));
+const RE=[[/，共 (\d+) 笔记录$/,', $1 records'],[/^全部期间/,'All periods'],[/^对账单：/,'Statement for: '],[/^日期：/,'Date: '],[/^客户：/,'Customer: '],[/^期初余额：/,'Opening balance: '],[/^期末余额：/,'Closing balance: '],[/^发票 /,'Invoice '],[/^报价单 /,'Quotation '],[/^合计 /,'Total '],[/^已转 /,'Invoiced '],[/ 台$/,' unit(s)'],[/ 的服务历史$/,' service history'],[/（逾期）$/,' (overdue)'],[/^(\d+)月$/,'M$1']];
+let lang='zh';try{lang=localStorage.getItem('aircon-demo:lang')||'zh'}catch(e){}
+function tr(root){if(lang!=='en')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode,s=n.data.trim();if(!s||p.tagName==='SCRIPT'||p.tagName==='STYLE')continue;
+if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.textContent;
+let o=EN[s];if(o===undefined)o=RE.reduce((a,[r,v])=>a.replace(r,v),s);if(o!==s)n.data=n.data.replace(s,()=>o)}}
+const lb=document.createElement('button');lb.type='button';lb.id='lang';$('.top').append(lb);
+function setLang(){document.documentElement.dataset.lang=lang;lb.textContent=lang==='en'?'中文':'English';$('h1').textContent='冷气服务账簿';$('#biz').placeholder=lang==='en'?EN['输入你的公司名称']:'输入你的公司名称';render();tr(document.body)}
+lb.onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('aircon-demo:lang',lang)}catch(e){}setLang()};
+new MutationObserver(()=>tr(document.body)).observe(document.body,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;const v=invoices().find(x=>x.no===b.dataset.view),doc=$('#doc .panel');if(!v||!doc)return;
+const en=lang==='en',due=v.total-v.paid;
+const text=[biz,(en?'Invoice ':'发票 ')+v.no,(en?'Customer: ':'客户：')+v.name,(en?'Date: ':'日期：')+v.date,...v.a.map(r=>`- ${r.date} ${(en&&EN[r.svc])||r.svc||''} ${r.desc||''} ${r.qty?'x'+r.qty:''}: ${rm(r.amt)}`),(en?'Total: ':'合计：')+rm(v.total),(en?'Balance due: ':'未付：')+rm(due)].filter(Boolean).join('\n');
+let n=String(v.a.find(r=>r.phone)?.phone||people()[v.name]?.phone||'').replace(/\D/g,'');if(n[0]==='0')n='6'+n;
+doc.insertAdjacentHTML('beforeend',`<p class="noprint send"><button type="button" data-pdf>下载 PDF</button> <a href="https://wa.me/${n}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${en?'Send by WhatsApp':'用 WhatsApp 发送'}</a> <a href="mailto:?subject=${encodeURIComponent((en?'Invoice ':'发票 ')+v.no)}&body=${encodeURIComponent(text)}" target="_blank" rel="noopener">${en?'Send by email':'用电邮发送'}</a></p>`)});
+const stView=views.st;
+views.st=()=>stView()+(st.name?`<p class="noprint send"><button type="button" data-pdf>下载 PDF</button> <a href="https://wa.me/" data-sendst="wa" target="_blank" rel="noopener">用 WhatsApp 发送</a> <a href="mailto:" data-sendst="mail" target="_blank" rel="noopener">用电邮发送</a></p>`:'');
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-sendst]');if(!a)return;const box=$('#main table').closest('.panel');
+const head=[...box.querySelectorAll(':scope>h2,:scope>p')],money=head.pop();
+const lines=[...box.querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>c.textContent||'-').join(' | '));
+const text=[...head.map(x=>x.innerText),...lines,money.innerText].filter(Boolean).join('\n');
+let n=String(people()[st.name]?.phone||'').replace(/\D/g,'');if(n[0]==='0')n='6'+n;
+a.href=a.dataset.sendst==='wa'?`https://wa.me/${n}?text=${encodeURIComponent(text)}`:`mailto:?subject=${encodeURIComponent((lang==='en'?'Statement - ':'对账单 - ')+st.name)}&body=${encodeURIComponent(text)}`});
+async function makePdf(panel,name){const box=document.createElement('div');box.className='pdfbox';box.append(panel.cloneNode(true));box.querySelectorAll('.noprint,button').forEach(x=>x.remove());document.body.append(box);
+try{await new Promise(r=>setTimeout(r,50));
+const top=box.getBoundingClientRect().top,cuts=[...box.querySelectorAll('tr,p')].map(x=>(x.getBoundingClientRect().bottom-top)*2);
+const c=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'}),pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),page=Math.floor(c.width*277/190);
+for(let y=0;y<c.height-2;){let end=Math.min(y+page,c.height);if(end<c.height){const b=cuts.filter(v=>v>y+page/2&&v<=end).pop();if(b)end=Math.ceil(b)}
+const s=document.createElement('canvas');s.width=c.width;s.height=end-y;s.getContext('2d').drawImage(c,0,y,c.width,s.height,0,0,c.width,s.height);if(y)pdf.addPage();pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',10,10,190,s.height*190/c.width);y=end}
+const dl=await window.claude?.use('downloads');if(!dl)throw 0;await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,'-')+'.pdf',data:pdf.output('blob')})}finally{box.remove()}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.view)$('#doc').dataset.name='invoice-'+b.dataset.view;
+if(b.dataset.qview){const p=$('#qdoc .panel'),q=data.quote.find(x=>x.id===b.dataset.qview);if(p){$('#qdoc').dataset.name='quotation-'+q.no;p.insertAdjacentHTML('beforeend','<p class="noprint send"><button type="button" data-pdf>下载 PDF</button></p>')}return}
+if(!('pdf'in b.dataset))return;const d=b.closest('#doc,#qdoc'),panel=b.closest('.panel')||$('#main table').closest('.panel');b.disabled=true;
+try{await makePdf(panel,d?d.dataset.name:'statement-'+st.name+'-'+st.to)}
+catch(x){$('#msg').textContent=lang==='en'?'PDF was not saved. Use Export → PDF instead.':'PDF 没有保存。可以改用页面的 Export → PDF。'}finally{b.disabled=false}});
+const isDemo=x=>String(x.id).startsWith('demo');
+const homeBase=views.home;
+views.home=()=>(rows.some(isDemo)?`<div class="bar noprint"><button data-demo="off">清除示范资料</button><span>目前含虚构的示范资料</span></div>`:!rows.length&&!data.job.length?`<div class="bar noprint"><button class="go" data-demo="on">载入示范资料</button></div>`:'')+homeBase();
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-demo]');if(!b)return;
+if(b.dataset.demo==='off'){if(save(rows.filter(r=>!isDemo(r))))put('job',data.job.filter(j=>!isDemo(j)));render();return}
+if(rows.length||data.job.length)return;
+const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const demo=[['inc',-2,'示范客户 A','洗冷气',24000,3,true,5],['inc',-9,'示范客户 B','安装',65000,1,false,0],['inc',-35,'示范客户 C','添加雪种',18000,1,true,20],['inc',-70,'示范客户 A','维修',32000,1,true,0],['exp',-3,'雪种','',15000,0,true,0],['exp',-12,'汽油','',9000,0,true,0],['exp',-40,'零件','',12000,0,true,0]];
+if(save(demo.map(([type,d,name,svc,amt,qty,paid,next],i)=>({id:'demo'+i,type,date:day(d),name,svc,amt,qty:qty||'',paid,pd:paid?day(d):'',next:next?day(next):'',inv:type==='inc'?'DEMO-'+(i+1):'',place:type==='inc'?'示范地址':''}))))put('job',[{id:'demo-job',date:today(),time:'10:00',name:'示范客户 B',phone:'',place:'示范地址',svc:'洗冷气',tech:'示范师傅'}]);
+month='';render()});
+$('#biz').value=biz;load();setLang();
+</script>
+</body>
+</html>
+
+
